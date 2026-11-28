@@ -1,0 +1,335 @@
+/* =========================================================
+   ADMIN HOTELS
+========================================================= */
+
+.admin-page {
+  min-height: 100vh;
+  padding: 110px 6% 70px;
+  background: var(--cream-light);
+}
+
+.admin-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.admin-page-header h2 {
+  margin: 8px 0 8px;
+  color: var(--brown);
+  font-family: "Playfair Display", serif;
+  font-size: 42px;
+}
+
+.admin-page-header p:not(.section-label) {
+  margin: 0;
+  color: var(--muted);
+}
+
+.admin-back-button,
+.admin-primary-button,
+.admin-secondary-button,
+.admin-edit-button,
+.admin-delete-button {
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.admin-back-button {
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--burgundy-dark);
+  color: white;
+  font-weight: 700;
+}
+
+.admin-message {
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border: 1px solid #ead7c9;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--burgundy);
+  font-weight: 600;
+}
+
+.admin-hotel-form-card {
+  margin-bottom: 40px;
+  padding: 30px;
+  border: 1px solid #eaded4;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 12px 30px rgba(40, 27, 30, 0.06);
+}
+
+.admin-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.admin-card-heading h3 {
+  margin: 0 0 6px;
+  color: var(--brown);
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+}
+
+.admin-card-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.admin-hotel-form {
+  margin-top: 20px;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.admin-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-form-full {
+  grid-column: 1 / -1;
+}
+
+.admin-form-field label {
+  color: var(--brown);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-form-field input,
+.admin-form-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #dfd2c9;
+  border-radius: 9px;
+  outline: none;
+  background: #fffaf6;
+  color: var(--brown);
+  font: inherit;
+}
+
+.admin-form-field input:focus,
+.admin-form-field textarea:focus {
+  border-color: var(--burgundy);
+}
+
+.admin-primary-button {
+  margin-top: 24px;
+  padding: 13px 24px;
+  border-radius: 10px;
+  background: var(--burgundy);
+  color: white;
+  font-weight: 700;
+}
+
+.admin-primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-secondary-button {
+  padding: 10px 15px;
+  border-radius: 9px;
+  background: #f1e8e2;
+  color: var(--brown);
+  font-weight: 700;
+}
+
+.admin-empty-state {
+  padding: 45px 25px;
+  border: 1px dashed #d9c9be;
+  border-radius: 15px;
+  background: white;
+  color: var(--muted);
+  text-align: center;
+}
+
+.admin-hotel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.admin-hotel-card {
+  overflow: hidden;
+  border: 1px solid #eaded4;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 10px 25px rgba(40, 27, 30, 0.05);
+}
+
+.admin-hotel-image {
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--burgundy);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.admin-hotel-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-hotel-content {
+  padding: 22px;
+}
+
+.admin-hotel-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.admin-hotel-destination {
+  color: var(--burgundy);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.admin-hotel-content h4 {
+  margin: 5px 0 0;
+  color: var(--brown);
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+}
+
+.admin-hotel-rating {
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #f7eee7;
+  color: var(--burgundy);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.admin-hotel-location {
+  margin: 8px 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.admin-hotel-description {
+  min-height: 42px;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-hotel-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 14px 0;
+  border-top: 1px solid #eee4dd;
+  border-bottom: 1px solid #eee4dd;
+}
+
+.admin-hotel-meta strong {
+  color: var(--burgundy);
+  font-size: 18px;
+}
+
+.admin-hotel-meta small {
+  margin-left: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.admin-hotel-meta span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.admin-hotel-amenities {
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-hotel-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.admin-edit-button,
+.admin-delete-button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.admin-edit-button {
+  background: #f2e8e1;
+  color: var(--burgundy);
+}
+
+.admin-delete-button {
+  background: #f8e6e8;
+  color: #9b1c32;
+}
+
+@media (max-width: 900px) {
+  .admin-hotel-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-page {
+    padding: 90px 5% 50px;
+  }
+
+  .admin-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-page-header h2 {
+    font-size: 34px;
+  }
+
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-form-full {
+    grid-column: auto;
+  }
+
+  .admin-hotel-form-card {
+    padding: 20px;
+  }
+}

@@ -1,0 +1,13 @@
+public List<Booking> getAllBookings()
+
+public Booking getBookingById(Long id)
+
+public List<Booking> getBookingsByUserId(Long userId)
+
+public Booking createBooking(Booking booking)
+
+public Booking updateBooking(Long id, Booking updatedBooking)
+
+public void deleteBooking(Long id)
+
+public Booking processPaymentSuccess(Long bookingId)

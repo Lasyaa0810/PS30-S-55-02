@@ -1,0 +1,22 @@
+Replace/add a Hotels management card inside the existing
+<div className="admin-actions"> section:
+
+<Link
+  to="/admin/hotels"
+  className="admin-action-card"
+>
+  <span className="admin-action-icon">
+    🏨
+  </span>
+
+  <div>
+    <h4>
+      Hotels
+    </h4>
+
+    <p>
+      Add, update and manage hotel
+      information and room availability.
+    </p>
+  </div>
+</Link>

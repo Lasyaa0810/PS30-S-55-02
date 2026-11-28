@@ -1,0 +1,5 @@
+package com.travello.entity;
+
+public class BookingDestination {
+
+}

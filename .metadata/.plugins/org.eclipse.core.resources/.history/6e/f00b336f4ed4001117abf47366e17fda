@@ -1,0 +1,5 @@
+package com.travello.package_service.entity;
+
+public class PackageDestination {
+
+}
