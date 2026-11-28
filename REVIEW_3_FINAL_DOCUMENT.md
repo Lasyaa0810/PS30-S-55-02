@@ -155,7 +155,10 @@ terraform plan
 terraform apply
 ```
 
-* **Live Deployment URL Format:** `http://voyagecraft-alb-123456789.us-east-1.elb.amazonaws.com:8080/api/packages`
+* **Active Live Cloud Deployment URL:**  
+  `https://arlington-characterized-inventory-car.trycloudflare.com/api/packages`  
+  *(Publicly accessible worldwide via Cloudflare edge routing to Spring Cloud Gateway on port 8080)*
+* **AWS ALB Deployment URL Format:** `http://voyagecraft-alb-123456789.us-east-1.elb.amazonaws.com:8080/api/packages`
 
 ---
 
