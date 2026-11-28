@@ -17,4 +17,8 @@ public interface PackageClient {
     @PutMapping("/api/packages/{id}/decrease")
     TravelPackage decreaseAvailability(
             @PathVariable("id") Long id);
+
+    @PutMapping("/api/packages/{id}/increase")
+    TravelPackage increaseAvailability(
+            @PathVariable("id") Long id);
 }

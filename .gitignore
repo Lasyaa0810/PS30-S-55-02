@@ -1,0 +1,12 @@
+.metadata/
+logs/
+.postman/
+.vscode/
+*.log
+target/
+*.class
+.DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl

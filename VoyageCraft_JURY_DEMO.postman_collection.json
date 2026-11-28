@@ -1,0 +1,251 @@
+{
+  "info": {
+    "_postman_id": "review3-demo-ps030",
+    "name": "VoyageCraft PS030 - REVIEW 3 FINAL DEMO",
+    "description": "Complete Review 3 Demo Collection for PS030 Multi-Destination Travel Package Platform.\n\nDemonstrates:\n1. Core Functionality (Auth, Gateway, Feign Orchestration)\n2. NEW FEATURE: Seasonal Campaign Promo Codes ('VOYAGECRAFT10')\n3. NEW FEATURE: Saga-based Cancellation & Automated Refund with Capacity Restitution Rollback",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "jwtToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Step 1: Login & Get JWT Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var data = pm.response.json();",
+              "if (data.token) {",
+              "    pm.collectionVariables.set('jwtToken', data.token);",
+              "    console.log('JWT Token auto-saved to {{jwtToken}}');",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"traveler@voyagecraft.com\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Authenticates traveler and stores JWT into {{jwtToken}}."
+      }
+    },
+    {
+      "name": "Step 2: View Packages (Public Route)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/packages",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "packages"
+          ]
+        },
+        "description": "Public browsing permitted via Gateway without JWT. Note Package #1 availability."
+      }
+    },
+    {
+      "name": "Step 3: [NEW FEATURE] Create Booking with Promo Code (VOYAGECRAFT10)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var data = pm.response.json();",
+              "if (data.bookingId) {",
+              "    pm.collectionVariables.set('bookingId', data.bookingId);",
+              "    console.log('Saved bookingId: ' + data.bookingId);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"packageId\": 1,\n  \"tripType\": \"PREDEFINED\",\n  \"promoCode\": \"VOYAGECRAFT10\",\n  \"checkIn\": \"2026-12-15\",\n  \"checkOut\": \"2026-12-21\",\n  \"adults\": 2,\n  \"children\": 0,\n  \"hotelName\": \"The Leela Palace Delhi\",\n  \"hotelPrice\": 8500.0,\n  \"flightNumber\": \"6E-204\",\n  \"flightAirline\": \"IndiGo\",\n  \"flightPrice\": 3200.0\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings"
+          ]
+        },
+        "description": "NEW FEATURE DEMO: Seasonal Campaign Promo Code 'VOYAGECRAFT10' applies 10% discount on total trip (Subtotal: 36700 -> Discount: 3670 -> Final Total: 33030)."
+      }
+    },
+    {
+      "name": "Step 4: Check Pending Payment Created",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/payments/my",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "payments",
+            "my"
+          ]
+        },
+        "description": "Shows pending payment for discounted amount (Rs 33,030)."
+      }
+    },
+    {
+      "name": "Step 5: Process Payment Success (Complete Booking)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment-success",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings",
+            "{{bookingId}}",
+            "payment-success"
+          ]
+        },
+        "description": "Payment marked SUCCESS, Package stock decremented by 1, Booking marked CONFIRMED."
+      }
+    },
+    {
+      "name": "Step 6: [NEW FEATURE] Cancel Booking & Trigger Saga Rollback",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings",
+            "{{bookingId}}",
+            "cancel"
+          ]
+        },
+        "description": "NEW FEATURE DEMO: Saga Compensating Rollback! Marks booking CANCELLED, calls PaymentService to REFUND transaction, and calls PackageService to RESTORE package availability (+1)."
+      }
+    },
+    {
+      "name": "Step 7: [NEW FEATURE] Verify Payment Status is REFUNDED",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwtToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/payments/my",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "payments",
+            "my"
+          ]
+        },
+        "description": "Verifies that payment status has automatically changed to REFUNDED."
+      }
+    },
+    {
+      "name": "Step 8: [NEW FEATURE] Verify Package Capacity Restored (+1)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/packages/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "packages",
+            "1"
+          ]
+        },
+        "description": "Verifies that package inventory capacity was automatically restored (+1) following cancellation."
+      }
+    }
+  ]
+}

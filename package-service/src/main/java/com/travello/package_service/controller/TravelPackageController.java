@@ -87,6 +87,21 @@ public class TravelPackageController {
         }
     }
 
+    // Increase package availability (Compensating rollback / cancellation)
+    @PutMapping("/{id}/increase")
+    public ResponseEntity<TravelPackage> increaseAvailability(
+            @PathVariable Long id) {
+
+        try {
+            TravelPackage updated =
+                    service.increaseAvailability(id);
+
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     // Delete package
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePackage(

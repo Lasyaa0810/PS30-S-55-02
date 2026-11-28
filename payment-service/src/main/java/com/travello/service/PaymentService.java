@@ -123,4 +123,21 @@ public class PaymentService {
 
         return null;
     }
+
+    // Refund payment using booking ID (Saga compensation)
+    public Payment refundPaymentByBookingId(Long bookingId) {
+
+        Optional<Payment> existingPayment =
+                repository.findByBookingId(bookingId);
+
+        if (existingPayment.isPresent()) {
+
+            Payment payment = existingPayment.get();
+            payment.setStatus("REFUNDED");
+
+            return repository.save(payment);
+        }
+
+        return null;
+    }
 }

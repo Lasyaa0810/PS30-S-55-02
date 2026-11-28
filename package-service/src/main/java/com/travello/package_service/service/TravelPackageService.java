@@ -87,4 +87,18 @@ public class TravelPackageService {
 
         return repository.save(travelPackage);
     }
+
+    @Transactional
+    public TravelPackage increaseAvailability(Long id) {
+
+        TravelPackage travelPackage =
+                repository.findById(id)
+                        .orElseThrow(() ->
+                                new RuntimeException("Package not found"));
+
+        int current = travelPackage.getAvailability() == null ? 0 : travelPackage.getAvailability();
+        travelPackage.setAvailability(current + 1);
+
+        return repository.save(travelPackage);
+    }
 }

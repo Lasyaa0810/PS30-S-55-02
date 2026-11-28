@@ -17,4 +17,8 @@ public interface PaymentClient {
     @PutMapping("/api/payments/booking/{bookingId}/success")
     Payment markPaymentSuccessByBookingId(
             @PathVariable("bookingId") Long bookingId);
+
+    @PutMapping("/api/payments/booking/{bookingId}/refund")
+    Payment refundPaymentByBookingId(
+            @PathVariable("bookingId") Long bookingId);
 }

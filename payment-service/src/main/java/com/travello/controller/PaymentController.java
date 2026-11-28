@@ -223,4 +223,29 @@ public class PaymentController {
 
         return ResponseEntity.ok(updated);
     }
+
+
+    // ==========================================
+    // REFUND PAYMENT USING BOOKING ID
+    // ==========================================
+
+    @PutMapping("/booking/{bookingId}/refund")
+    public ResponseEntity<Payment>
+            refundPaymentByBookingId(
+                    @PathVariable Long bookingId) {
+
+        Payment updated =
+                service.refundPaymentByBookingId(
+                        bookingId
+                );
+
+        if (updated == null) {
+
+            return ResponseEntity
+                    .notFound()
+                    .build();
+        }
+
+        return ResponseEntity.ok(updated);
+    }
 }

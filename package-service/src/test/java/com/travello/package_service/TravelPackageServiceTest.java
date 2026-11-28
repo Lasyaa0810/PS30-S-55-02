@@ -333,4 +333,29 @@ class TravelPackageServiceTest {
                 .save(any(TravelPackage.class));
     }
 
+
+    // TEST 13: INCREASE AVAILABILITY (SAGA ROLLBACK RESTITUTION)
+
+    @Test
+    void testIncreaseAvailability() {
+
+        TravelPackage travelPackage = new TravelPackage();
+        travelPackage.setPackageId(2L);
+        travelPackage.setAvailability(10);
+
+        when(repository.findById(2L))
+                .thenReturn(Optional.of(travelPackage));
+
+        when(repository.save(any(TravelPackage.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        TravelPackage result = service.increaseAvailability(2L);
+
+        assertNotNull(result);
+        assertEquals(11, result.getAvailability());
+
+        verify(repository).findById(2L);
+        verify(repository).save(travelPackage);
+    }
+
 }

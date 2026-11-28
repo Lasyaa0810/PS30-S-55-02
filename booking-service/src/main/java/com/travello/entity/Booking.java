@@ -42,6 +42,10 @@ public class Booking {
 
     private Double totalAmount;
 
+    private String promoCode;
+
+    private Double discountAmount;
+
     @OneToMany(
         mappedBy = "booking",
         cascade = CascadeType.ALL,
@@ -177,6 +181,22 @@ public class Booking {
 
     public void setTotalAmount(Double totalAmount) {
         this.totalAmount = totalAmount;
+    }
+
+    public String getPromoCode() {
+        return promoCode;
+    }
+
+    public void setPromoCode(String promoCode) {
+        this.promoCode = promoCode;
+    }
+
+    public Double getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(Double discountAmount) {
+        this.discountAmount = discountAmount;
     }
 
     public List<BookingDestination> getDestinations() {

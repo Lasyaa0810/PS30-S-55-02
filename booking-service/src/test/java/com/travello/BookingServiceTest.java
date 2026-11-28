@@ -449,4 +449,84 @@ class BookingServiceTest {
         verify(repository, never()).save(any(Booking.class));
     }
 
+
+    // TEST 16: SEASONAL PROMO CODE DISCOUNT (VOYAGECRAFT10)
+
+    @Test
+    void testCreateBookingWithPromoCodeDiscount() {
+
+        Booking booking = new Booking(101L, 2L, "PENDING");
+        booking.setTripType("PREDEFINED");
+        booking.setPromoCode("VOYAGECRAFT10");
+
+        TravelPackage travelPackage = new TravelPackage();
+        travelPackage.setPackageId(2L);
+        travelPackage.setPrice(20000.0);
+        travelPackage.setAvailability(10);
+
+        when(packageClient.getPackageById(2L))
+                .thenReturn(travelPackage);
+
+        when(repository.save(any(Booking.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        Booking result = service.createBooking(booking);
+
+        assertNotNull(result);
+        assertEquals("VOYAGECRAFT10", result.getPromoCode());
+        assertEquals(2000.0, result.getDiscountAmount()); // 10% of 20,000 = 2,000
+        assertEquals(18000.0, result.getTotalAmount()); // 20,000 - 2,000 = 18,000
+
+        verify(paymentClient).createPayment(any(Payment.class));
+    }
+
+
+    // TEST 17: SAGA COMPENSATING ROLLBACK ON BOOKING CANCELLATION
+
+    @Test
+    void testCancelConfirmedBookingWithSagaRollback() {
+
+        Booking booking = new Booking(101L, 2L, "CONFIRMED");
+        booking.setBookingId(5L);
+        booking.setTripType("PREDEFINED");
+
+        when(repository.findById(5L))
+                .thenReturn(Optional.of(booking));
+
+        when(repository.save(any(Booking.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        Booking cancelled = service.cancelBooking(5L);
+
+        assertNotNull(cancelled);
+        assertEquals("CANCELLED", cancelled.getStatus());
+
+        // Verify saga compensating calls
+        verify(paymentClient).refundPaymentByBookingId(5L);
+        verify(packageClient).increaseAvailability(2L);
+        verify(repository).save(booking);
+    }
+
+
+    // TEST 18: CANCEL ALREADY CANCELLED BOOKING
+
+    @Test
+    void testCancelAlreadyCancelledBooking() {
+
+        Booking booking = new Booking(101L, 2L, "CANCELLED");
+        booking.setBookingId(5L);
+
+        when(repository.findById(5L))
+                .thenReturn(Optional.of(booking));
+
+        RuntimeException exception = assertThrows(
+                RuntimeException.class,
+                () -> service.cancelBooking(5L)
+        );
+
+        assertEquals("Booking is already cancelled", exception.getMessage());
+        verify(paymentClient, never()).refundPaymentByBookingId(anyLong());
+        verify(packageClient, never()).increaseAvailability(anyLong());
+    }
+
 }

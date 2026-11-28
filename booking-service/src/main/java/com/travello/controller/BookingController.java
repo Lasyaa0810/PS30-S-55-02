@@ -214,6 +214,28 @@ public class BookingController {
     }
 
     // ==========================================
+    // CANCEL BOOKING & INITIATE SAGA REFUND
+    // ==========================================
+
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<?> cancelBooking(
+            @PathVariable Long id) {
+
+        try {
+
+            Booking cancelled = service.cancelBooking(id);
+
+            return ResponseEntity.ok(cancelled);
+
+        } catch (RuntimeException e) {
+
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("Cancellation failed: " + e.getMessage());
+        }
+    }
+
+    // ==========================================
     // GET BOOKINGS BY USER ID
     // ==========================================
 

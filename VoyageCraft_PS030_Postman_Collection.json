@@ -1,0 +1,865 @@
+{
+  "info": {
+    "_postman_id": "a9c2d7f8-3e4b-4819-bf93-voyagecraft030",
+    "name": "VoyageCraft PS030 Microservices Platform",
+    "description": "Complete Postman Collection for PS030: Multi-Destination Travel Package & Reservation Orchestration Platform (VoyageCraft Travel Group).\n\nFlow:\n1. Run '01. Auth Service -> Login Traveler' (Token is automatically saved to {{jwtToken}}).\n2. Explore Packages, Hotels, and Flights.\n3. Create a Booking ('03. Booking Service -> Create Predefined Booking').\n4. Confirm payment & decrease capacity ('03. Booking Service -> Process Payment Success').",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "jwtToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "packageId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "paymentId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "userEmail",
+      "value": "traveler@voyagecraft.com",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Authentication Service",
+      "item": [
+        {
+          "name": "Login Traveler (Auto-saves JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('jwtToken', jsonData.token);",
+                  "    pm.collectionVariables.set('userId', jsonData.userId);",
+                  "    console.log('JWT Token successfully stored into {{jwtToken}}');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"traveler@voyagecraft.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in the traveler account and stores the JWT token automatically into {{jwtToken}} collection variable."
+          }
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@voyagecraft.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register New Traveler",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"email\": \"aarav.sharma@example.com\",\n  \"password\": \"securePassword@123\",\n  \"role\": \"USER\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Users (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "users"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Travel Packages Service",
+      "item": [
+        {
+          "name": "Get All Packages (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/packages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "packages"
+              ]
+            },
+            "description": "Public browsing endpoint. Travelers can browse vacation packages without authentication."
+          }
+        },
+        {
+          "name": "Get Package by ID (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/packages/{{packageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "packages",
+                "{{packageId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Multi-Destination Package (Protected)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"packageName\": \"Himalayan Foothills Circuit\",\n  \"destination\": \"Chandigarh-Shimla-Manali\",\n  \"description\": \"Majestic snow peaks, scenic valleys, and pine forests across Himachal Pradesh.\",\n  \"price\": 32000.0,\n  \"availability\": 10,\n  \"totalDays\": 7,\n  \"image\": \"https://images.unsplash.com/photo-1626621341517-bbf3d9990a23\",\n  \"destinations\": [\n    {\n      \"destinationName\": \"Chandigarh\",\n      \"sequenceNumber\": 1,\n      \"arrivalDay\": 1,\n      \"departureDay\": 2\n    },\n    {\n      \"destinationName\": \"Shimla\",\n      \"sequenceNumber\": 2,\n      \"arrivalDay\": 2,\n      \"departureDay\": 4\n    },\n    {\n      \"destinationName\": \"Manali\",\n      \"sequenceNumber\": 3,\n      \"arrivalDay\": 4,\n      \"departureDay\": 7\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/packages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "packages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Package (Protected)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"packageName\": \"Golden Triangle Explorer - Luxury Edition\",\n  \"destination\": \"Delhi-Agra-Jaipur\",\n  \"description\": \"Upgraded 5-star heritage tour with royal palace dining and personal guide.\",\n  \"price\": 28000.0,\n  \"availability\": 18,\n  \"totalDays\": 6,\n  \"image\": \"https://images.unsplash.com/photo-1548013146-72479768bada\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/packages/{{packageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "packages",
+                "{{packageId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Decrease Package Availability (Internal / Feign)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/packages/{{packageId}}/decrease",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "packages",
+                "{{packageId}}",
+                "decrease"
+              ]
+            },
+            "description": "Decreases availability stock by 1 atomically. Usually called automatically by BookingService upon payment success."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Booking Service (Orchestrator)",
+      "item": [
+        {
+          "name": "Create Predefined Package Booking (Protected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.bookingId) {",
+                  "    pm.collectionVariables.set('bookingId', jsonData.bookingId);",
+                  "    console.log('Saved bookingId: ' + jsonData.bookingId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"packageId\": 1,\n  \"tripType\": \"PREDEFINED\",\n  \"checkIn\": \"2026-12-15\",\n  \"checkOut\": \"2026-12-21\",\n  \"adults\": 2,\n  \"children\": 0,\n  \"hotelName\": \"The Leela Palace Delhi\",\n  \"hotelPrice\": 8500.0,\n  \"flightNumber\": \"6E-204\",\n  \"flightAirline\": \"IndiGo\",\n  \"flightPrice\": 3200.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "description": "Creates reservation, calls PackageService to check availability, calculates total price, saves PENDING booking, and registers a PENDING payment in PaymentService."
+          }
+        },
+        {
+          "name": "Process Payment Success (Confirm Booking)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment-success",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}",
+                "payment-success"
+              ]
+            },
+            "description": "Crucial Orchestration Step: Marks payment SUCCESS in PaymentService, decreases package availability in PackageService, and marks booking CONFIRMED."
+          }
+        },
+        {
+          "name": "Get My Bookings (Protected)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "my"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Bookings (Admin/Protected)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Booking by ID (Protected)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel / Delete Booking (Protected)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Payment Service",
+      "item": [
+        {
+          "name": "Get All Payments (Admin/Protected)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Payments (Protected)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "my"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Payment by ID (Protected)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/{{paymentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{paymentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark Payment Success by Booking ID (Protected)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/booking/{{bookingId}}/success",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "booking",
+                "{{bookingId}}",
+                "success"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Hotel Service",
+      "item": [
+        {
+          "name": "Get All Hotels (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hotels"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Hotel by ID (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hotels",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Hotels by Destination (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels/destination/Goa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hotels",
+                "destination",
+                "Goa"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Hotel (Protected)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rambagh Palace\",\n  \"location\": \"Bhawani Singh Road\",\n  \"destination\": \"Jaipur\",\n  \"rating\": 5.0,\n  \"description\": \"Former royal residence of the Maharaja of Jaipur, featuring opulent rooms and manicured gardens.\",\n  \"imageUrl\": \"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b\",\n  \"amenities\": \"Indoor/Outdoor Pools, Polo Bar, Jiva Spa, Peacock Garden\",\n  \"pricePerNight\": 12000.0,\n  \"availableRooms\": 15\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/hotels",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hotels"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Flight Service",
+      "item": [
+        {
+          "name": "Get All Flights (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Flight by ID (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Flights (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/flights/search?source=Bangalore%20(BLR)&destination=Goa%20(GOI)",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "Bangalore (BLR)"
+                },
+                {
+                  "key": "destination",
+                  "value": "Goa (GOI)"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Flight (Protected)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"airline\": \"Akasa Air\",\n  \"flightNumber\": \"QP-1302\",\n  \"source\": \"Delhi (DEL)\",\n  \"destination\": \"Jaipur (JAI)\",\n  \"departureTime\": \"11:00 AM\",\n  \"arrivalTime\": \"12:05 PM\",\n  \"price\": 2400.0,\n  \"availableSeats\": 60\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/flights",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "flights"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. UserData & Favorites Service",
+      "item": [
+        {
+          "name": "Get User Favorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/favorites/{{userEmail}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "favorites",
+                "{{userEmail}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save Favorite Destination",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"traveler@voyagecraft.com\",\n  \"favoritePlace\": \"Jaipur Hawa Mahal\",\n  \"favoriteImage\": \"https://images.unsplash.com/photo-1548013146-72479768bada\",\n  \"note\": \"Plan visit during evening lighting.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/favorites/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "favorites",
+                "save"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get User Journey Notes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/userdata/{{userEmail}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "userdata",
+                "{{userEmail}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save User Journey Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"traveler@voyagecraft.com\",\n  \"place\": \"Agra Taj Mahal\",\n  \"rating\": 5,\n  \"note\": \"Spectacular sunrise view.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/userdata/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "userdata",
+                "save"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -203,9 +203,24 @@ public class BookingService {
                     ? 0.0 : booking.getFlightPrice();
         }
 
-        double totalAmount = packagePrice
+        // Seasonal Campaign Promo Code Discount Engine
+        double discount = 0.0;
+        if (booking.getPromoCode() != null && !booking.getPromoCode().isBlank()) {
+            String code = booking.getPromoCode().trim().toUpperCase();
+            if ("VOYAGECRAFT10".equals(code)) {
+                discount = (packagePrice + destinationHotelTotal + destinationFlightTotal) * 0.10;
+            } else if ("WINTER2026".equals(code)) {
+                discount = 2000.0;
+            } else if ("WELCOME500".equals(code)) {
+                discount = 500.0;
+            }
+            booking.setPromoCode(code);
+        }
+        booking.setDiscountAmount(discount);
+
+        double totalAmount = Math.max(0.0, (packagePrice
                 + destinationHotelTotal
-                + destinationFlightTotal;
+                + destinationFlightTotal) - discount);
 
         booking.setTotalAmount(totalAmount);
         booking.setStatus("PENDING");
@@ -279,6 +294,31 @@ public class BookingService {
 
         booking.setStatus("CONFIRMED");
 
+        return repository.save(booking);
+    }
+
+    public Booking cancelBooking(Long bookingId) {
+
+        Booking booking = getBookingById(bookingId);
+
+        if ("CANCELLED".equalsIgnoreCase(booking.getStatus())) {
+            throw new RuntimeException("Booking is already cancelled");
+        }
+
+        // If booking was confirmed and paid, execute compensating saga rollback
+        if ("CONFIRMED".equalsIgnoreCase(booking.getStatus())) {
+
+            // Step 1: Refund payment in Payment Service
+            paymentClient.refundPaymentByBookingId(bookingId);
+
+            // Step 2: Restitute package capacity in Package Service
+            if ("PREDEFINED".equalsIgnoreCase(booking.getTripType())
+                    && booking.getPackageId() != null) {
+                packageClient.increaseAvailability(booking.getPackageId());
+            }
+        }
+
+        booking.setStatus("CANCELLED");
         return repository.save(booking);
     }
 }

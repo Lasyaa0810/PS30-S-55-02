@@ -328,4 +328,31 @@ class PaymentServiceTest {
         verify(repository).save(payment);
     }
 
+
+    // TEST 15: REFUND PAYMENT BY BOOKING ID
+
+    @Test
+    void testRefundPaymentByBookingId() {
+
+        Payment payment = new Payment(
+                5L, 10L, 25000.0, "SUCCESS"
+        );
+        payment.setPaymentId(1L);
+
+        when(repository.findByBookingId(5L))
+                .thenReturn(Optional.of(payment));
+
+        when(repository.save(any(Payment.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        Payment result = service.refundPaymentByBookingId(5L);
+
+        assertNotNull(result);
+        assertEquals("REFUNDED", result.getStatus());
+        assertEquals(5L, result.getBookingId());
+
+        verify(repository).findByBookingId(5L);
+        verify(repository).save(payment);
+    }
+
 }
