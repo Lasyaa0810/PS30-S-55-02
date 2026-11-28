@@ -21,16 +21,21 @@ start_service() {
 
     echo "Starting [$name] on port $port..."
     cd "$dir"
-    nohup ./mvnw spring-boot:run > "$LOG_DIR/$name.log" 2>&1 &
+    JAR_FILE=$(ls target/*.jar 2>/dev/null | head -n 1)
+    if [ -n "$JAR_FILE" ]; then
+        nohup java -jar "$JAR_FILE" > "$LOG_DIR/$name.log" 2>&1 &
+    else
+        nohup ./mvnw spring-boot:run > "$LOG_DIR/$name.log" 2>&1 &
+    fi
 }
 
 # 1. Start Eureka Server First
 start_service "eureka-server" 8761
 
-echo "Waiting 5 seconds for Eureka Server to initialize..."
-sleep 5
+echo "Waiting 6 seconds for Eureka Server to initialize..."
+sleep 6
 
-# 2. Start Core Domain Services in parallel
+# 2. Start Core Domain Services
 start_service "auth-service" 8081
 start_service "package-service" 8082
 start_service "payment-service" 8084
@@ -39,8 +44,8 @@ start_service "hotel-service" 8085
 start_service "flight-service" 8086
 start_service "userdata-service" 8087
 
-echo "Waiting 10 seconds before starting API Gateway..."
-sleep 10
+echo "Waiting 8 seconds before starting API Gateway..."
+sleep 8
 
 # 3. Start API Gateway
 start_service "api-gateway" 8080
