@@ -130,7 +130,7 @@ The test suite utilizes JUnit 5, Mockito, and `@SpringBootTest` across all micro
 
 ### 1. Docker Multi-Container Architecture (`docker-compose.yml`)
 Every microservice contains an optimized multi-stage `Dockerfile`. The platform is orchestrated via `docker-compose.yml`:
-* **PostgreSQL 16:** Runs on internal network with automatic schema initialization from `init_databases.sql`.
+* **PostgreSQL (v18 locally / v16 in Cloud RDS):** Runs on internal network with automatic schema initialization from `init_databases.sql`.
 * **Eureka Service Discovery:** Starts first with health checks.
 * **Microservices:** Run as isolated containers with environment-injected database credentials and Eureka service URLs.
 * **API Gateway:** Exposes port `8080` to client traffic and load-balances across container replicas.
