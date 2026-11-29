@@ -6,10 +6,9 @@
 databases:
   - name: voyagecraft-postgres
     databaseName: mydb
-    user: postgres
+    user: voyagecraft_user
     plan: free
     region: oregon
-    ipAllowList: []
 
 services:
   # ----------------------------------------------------------------------------
@@ -40,15 +39,11 @@ services:
     dockerContext: ./api-gateway
     plan: free
     region: oregon
-    healthCheckPath: /actuator/health
     envVars:
       - key: PORT
         value: 8080
       - key: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
-        fromService:
-          type: web
-          name: voyagecraft-eureka
-          property: host
+        value: http://voyagecraft-eureka:8761/eureka/
 
   # ----------------------------------------------------------------------------
   # 3. Core Travel Package Service
@@ -67,6 +62,8 @@ services:
         fromDatabase:
           name: voyagecraft-postgres
           property: connectionString
+      - key: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
+        value: http://voyagecraft-eureka:8761/eureka/
 
   # ----------------------------------------------------------------------------
   # 4. Booking & Reservation Service
@@ -85,3 +82,5 @@ services:
         fromDatabase:
           name: voyagecraft-postgres
           property: connectionString
+      - key: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
+        value: http://voyagecraft-eureka:8761/eureka/
