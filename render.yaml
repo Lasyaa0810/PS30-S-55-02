@@ -1,0 +1,87 @@
+# ==============================================================================
+# Render Blueprint Configuration (render.yaml)
+# VoyageCraft Travel Group (PS030) Microservices Deployment
+# ==============================================================================
+
+databases:
+  - name: voyagecraft-postgres
+    databaseName: mydb
+    user: postgres
+    plan: free
+    region: oregon
+    ipAllowList: []
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Eureka Service Discovery Registry
+  # ----------------------------------------------------------------------------
+  - type: web
+    name: voyagecraft-eureka
+    runtime: docker
+    dockerfilePath: ./eureka-server/Dockerfile
+    dockerContext: ./eureka-server
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8761
+      - key: EUREKA_CLIENT_REGISTER_WITH_EUREKA
+        value: "false"
+      - key: EUREKA_CLIENT_FETCH_REGISTRY
+        value: "false"
+
+  # ----------------------------------------------------------------------------
+  # 2. API Gateway (Public Entry Point)
+  # ----------------------------------------------------------------------------
+  - type: web
+    name: voyagecraft-gateway
+    runtime: docker
+    dockerfilePath: ./api-gateway/Dockerfile
+    dockerContext: ./api-gateway
+    plan: free
+    region: oregon
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
+        fromService:
+          type: web
+          name: voyagecraft-eureka
+          property: host
+
+  # ----------------------------------------------------------------------------
+  # 3. Core Travel Package Service
+  # ----------------------------------------------------------------------------
+  - type: web
+    name: voyagecraft-package-service
+    runtime: docker
+    dockerfilePath: ./package-service/Dockerfile
+    dockerContext: ./package-service
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8082
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: voyagecraft-postgres
+          property: connectionString
+
+  # ----------------------------------------------------------------------------
+  # 4. Booking & Reservation Service
+  # ----------------------------------------------------------------------------
+  - type: web
+    name: voyagecraft-booking-service
+    runtime: docker
+    dockerfilePath: ./booking-service/Dockerfile
+    dockerContext: ./booking-service
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8083
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: voyagecraft-postgres
+          property: connectionString
