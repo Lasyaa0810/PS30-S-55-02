@@ -1,6 +1,7 @@
 # ==============================================================================
 # Render Blueprint Configuration (render.yaml)
 # VoyageCraft Travel Group (PS030) Microservices Deployment
+# Version: 1.0.1 (Trigger Auto-Build with Cloud Multi-Stage Dockerfiles)
 # ==============================================================================
 
 databases:
