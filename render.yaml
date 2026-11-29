@@ -1,7 +1,7 @@
 # ==============================================================================
 # Render Blueprint Configuration (render.yaml)
 # VoyageCraft Travel Group (PS030) Microservices Deployment
-# Version: 1.0.1 (Trigger Auto-Build with Cloud Multi-Stage Dockerfiles)
+# Version: 1.0.2 (Added DB credentials & auto-JDBC prefixing)
 # ==============================================================================
 
 databases:
@@ -63,6 +63,14 @@ services:
         fromDatabase:
           name: voyagecraft-postgres
           property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: voyagecraft-postgres
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: voyagecraft-postgres
+          property: password
       - key: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
         value: http://voyagecraft-eureka:8761/eureka/
 
@@ -83,5 +91,13 @@ services:
         fromDatabase:
           name: voyagecraft-postgres
           property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: voyagecraft-postgres
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: voyagecraft-postgres
+          property: password
       - key: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
         value: http://voyagecraft-eureka:8761/eureka/
