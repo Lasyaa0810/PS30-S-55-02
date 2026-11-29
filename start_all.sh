@@ -4,6 +4,9 @@ BASE_DIR="/Users/bharath/Downloads/SOA_PROJECT"
 LOG_DIR="$BASE_DIR/logs"
 mkdir -p "$LOG_DIR"
 
+# Point all client services to Render's live Eureka Registry
+export EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE="${EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE:-https://voyagecraft-eureka.onrender.com/eureka/}"
+
 echo "=========================================================="
 echo " Starting VoyageCraft (PS030) Microservices Ecosystem"
 echo "=========================================================="
