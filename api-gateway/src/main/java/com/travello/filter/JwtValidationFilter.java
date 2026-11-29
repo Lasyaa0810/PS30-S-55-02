@@ -51,6 +51,11 @@ public class JwtValidationFilter implements GlobalFilter, Ordered {
                         .getMethod()
                         .name();
 
+        if (path.equals("/health") || path.startsWith("/actuator/")) {
+            return chain.filter(exchange);
+        }
+
+
         /*
          * =====================================================
          * 1. AUTH APIs
